@@ -4,6 +4,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Plan de ahorro 2027</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#f9f9f9">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
 <style>
 :root{
   color-scheme:light;
@@ -396,18 +400,19 @@ function vPlan(){
    +'<div class="fld"><label for="cPx">% de cada extra a ahorro</label><input id="cPx" data-cfg="pctExtra" inputmode="numeric" value="'+esc(pctX())+'"></div></div>'
    +'<p class="hint" style="margin-top:8px">Primero se llena el colchón en la cuenta de MyInvestor; cuando está completo, el día 3 te dirá que todo vaya a inversión.</p></div>';
 
+  if(S.local)h+='<div class="card"><h2>Copia de seguridad<span class="sub">tus datos viven en este iPhone</span></h2>'
+   +'<p class="hint" style="margin-bottom:10px">Si borras los datos de Safari o cambias de móvil, se pierden. Descarga una copia de vez en cuando (se guarda en Archivos).</p>'
+   +'<div class="inline"><button class="btn pri" id="bkDown">Descargar copia</button><label class="btn" style="display:inline-block">Restaurar copia<input type="file" id="bkUp" accept="application/json,.json" hidden></label></div></div>';
   h+='<div class="card"><h2>Apuntar gastos sin escribir</h2>'
-   +'<p class="hint" style="color:var(--ink2)">Cada vez que el banco te manda el SMS de un pago, un atajo del iPhone se lo pasa a esta app y el gasto se apunta solo.</p>'
-   +'<ol class="pasos"><li>Atajos → <b>Automatización</b> → <b>+</b> → <b>Mensaje</b>.</li>'
-   +'<li>En <b>Remitente</b> elige el número o nombre que te manda los avisos (ING o BBVA). En <b>El mensaje contiene</b> pon una palabra que salga siempre en los pagos, como <code>compra</code> o <code>pago</code>. Marca <b>Ejecutar inmediatamente</b>.</li>'
-   +'<li>Acción <b>Copiar al portapapeles</b> → Contenido del mensaje (es la entrada del atajo).</li>'
-   +'<li>Acción <b>Codificar URL</b> → Contenido del mensaje.</li>'
-   +'<li>Acción <b>Abrir URL</b>: <code>'+esc(URLBASE)+'?t=</code> y, justo detrás, la variable <b>Texto codificado en URL</b>.</li></ol>'
-   +'<p class="hint" style="margin-top:8px">La app saca el importe y el comercio del SMS y guarda el gasto en Ocio, o en Gasolina si es una gasolinera. Te sale un aviso para cambiarle el sobre o deshacerlo. Si alguna vez se abre sin apuntar nada, pulsa <b>+ Gasto</b> → <b>Pegar del atajo</b>: el SMS está en el portapapeles.</p>'
-   +'<p class="hint" style="margin-top:8px">¿Pagas con Apple Pay? También puedes usar Automatización → <b>Transacción</b> con la tarjeta de ING y abrir <code>'+esc(URLBASE)+'?g=Importe&amp;c=Comercio</code>.</p></div>';
+   +'<p class="hint" style="color:var(--ink2)">Cada pago con Apple Pay de tu tarjeta ING se apunta aquí solo.</p>'
+   +'<ol class="pasos"><li>Atajos → <b>Automatización</b> → <b>+</b> → <b>Transacción</b>. Elige solo la tarjeta de <b>ING</b> y marca <b>Ejecutar inmediatamente</b>.</li>'
+   +'<li>Acción <b>Texto</b>: variable <b>Importe</b>, un <code>;</code> y variable <b>Comercio</b>.</li>'
+   +'<li>Acción <b>Copiar al portapapeles</b>.</li>'
+   +'<li>Acción <b>Abrir URL</b>: <code>'+esc(URLBASE)+'?g=</code> + <b>Importe</b> + <code>&amp;c=</code> + <b>Comercio</b>.</li></ol>'
+   +'<p class="hint" style="margin-top:8px">El gasto va a Ocio, o a Gasolina si es una gasolinera, y te sale un aviso para cambiar el sobre o deshacerlo. Si algún día no se apunta, pulsa <b>+ Gasto</b> → <b>Pegar del atajo</b>.</p></div>';
   return h;
 }
-var URLBASE='https://claude.ai/artifact/BeBZrFFhtJVmnq9eNJhMVM';
+var URLBASE=/github\.io$/.test(location.hostname)?location.origin+location.pathname.replace(/index\.html$/,''):'https://claude.ai/artifact/BeBZrFFhtJVmnq9eNJhMVM';
 
 /* hoja de gasto */
 function abreHoja(pre){
@@ -489,6 +494,7 @@ function pinta(){
   if(S.error)h+='<div class="note warn">'+esc(S.error)+'</div>';
   if(S.cargando)h+='<div class="note">'+(S.lento?'No llego a tus datos ahora mismo; sigo intentándolo.':'Cargando tu plan…')+'</div>';
   else if(!S.cfg)h+='<div class="note">Todavía no hay plan guardado.</div>';
+  if(!S.cargando&&S.cfg&&!(S.cfg.ingresos||[]).length&&S.tab!=='plan')h+='<div class="banner"><span class="b1"><b>Carga tu plan:</b> ve a Plan → Copia de seguridad → Restaurar copia y elige el archivo de tu plan.</span><button class="btn sm pri" data-tab="plan">Ir</button></div>';
   if(!S.cargando&&S.cfg)h+=S.tab==='inicio'?vInicio():S.tab==='dia3'?vDia3():S.tab==='ahorro'?vAhorro():vPlan();
   v.innerHTML=h;
   conecta();
@@ -511,6 +517,7 @@ document.addEventListener('click',function(e){
   if(t.id==='prevM'&&idx(S.mes)>0){S.mes=KEYS[idx(S.mes)-1];pinta();return;}
   if(t.id==='nextM'&&idx(S.mes)<11){S.mes=KEYS[idx(S.mes)+1];pinta();return;}
   if(t.id==='fab'){abreHoja();return;}
+  if(t.id==='bkDown'){copiaSeguridad();return;}
   if(t.id==='tUndo'&&S.toast){var tk=S.toast;S.toast=null;pintaToast();guardaMes(tk.k,{movs:movs(tk.k).filter(function(m){return m.id!==tk.id;})});return;}
   if((a=t.getAttribute('data-tsob'))&&S.toast){var tk2=S.toast;guardaMes(tk2.k,{movs:movs(tk2.k).map(function(m){return m.id===tk2.id?Object.assign({},m,{s:a}):m;})});pintaToast();return;}
   if(t.id==='hNo'){S.hoja=null;pintaHoja();return;}
@@ -535,6 +542,7 @@ document.addEventListener('click',function(e){
 });
 document.addEventListener('change',function(e){
   var el=e.target,a;
+  if(el.id==='bkUp'&&el.files&&el.files[0]){restaura(el.files[0]);return;}
   if((a=el.getAttribute('data-chk'))){var c=Object.assign({},chk(S.mes));c[a]=el.checked;guardaMes(S.mes,{chk:c});return;}
   function edita(lista,id,f,val){return lista.map(function(x){if(x.id!==id)return x;var y=Object.assign({},x);y[f]=val;return y;});}
   function valor(f){if(f==='imp'){var v=num(el.value);return isNaN(v)?null:Math.max(0,v);}return f==='n'?(el.value||'').trim()||'—':el.value;}
@@ -549,7 +557,7 @@ document.addEventListener('paste',function(e){if(e.target&&e.target.id==='hPeg')
 
 /* gasto que llega desde el atajo por la URL */
 try{var qs=new URLSearchParams(location.search||'');if(!qs.get('g')&&location.hash)qs=new URLSearchParams(location.hash.slice(1));
-  var gq=qs.get('g')||qs.get('importe');if(gq)S.pendienteURL=gq+';'+(qs.get('c')||qs.get('comercio')||'');else if(qs.get('t'))S.pendienteURL=qs.get('t');}catch(e){}
+  var gq=qs.get('g')||qs.get('importe');if(gq||qs.get('t')){try{history.replaceState(null,'',location.pathname);}catch(e){}}if(gq)S.pendienteURL=gq+';'+(qs.get('c')||qs.get('comercio')||'');else if(qs.get('t'))S.pendienteURL=qs.get('t');}catch(e){}
 
 /* arranque */
 pinta();
@@ -558,12 +566,43 @@ var vistos={cfg:false,mes:false};
 function listo(q){vistos[q]=true;if(vistos.cfg&&vistos.mes&&S.cargando){S.cargando=false;clearTimeout(tmo);pinta();
   if(S.pendienteURL){var p=S.pendienteURL;S.pendienteURL=null;autoGuarda(p);}}}
 function errDb(){clearTimeout(tmo);S.cargando=false;S.error='No se pueden leer tus datos ahora mismo.';pinta();}
-(async function(){
-  var db=null;try{db=await window.claude.use('db');}catch(e){}
-  if(!db){clearTimeout(tmo);S.cargando=false;S.error='Abre esta página desde claude.ai para guardar tu plan.';pinta();return;}
-  S.db=db;
-  db.doc('plan27/config').onSnapshot(function(s){S.cfg=s.exists?s.data():null;if(!s.metadata.fromCache)listo("cfg");pinta();if(S.hoja){leeHoja();pintaHoja();}},errDb);
+/* almacenamiento: claude.ai si está, si no el propio dispositivo */
+var PLAN_INICIAL={ingresos:[],fijos:[],
+  sobres:[{id:'gasolina',n:'Gasolina',imp:0},{id:'ocio',n:'Ocio y caprichos',imp:0},{id:'imprev',n:'Imprevistos',imp:0}],
+  colchon:0,ini:0,pctExtra:70};
+var LP='plan27:';
+function lsGet(k){try{return JSON.parse(localStorage.getItem(LP+k));}catch(e){return null;}}
+function lsSet(k,v){localStorage.setItem(LP+k,JSON.stringify(v));}
+function dbLocal(){
+  var subs=[];
+  function snapDoc(p){var v=lsGet(p);return {exists:v!=null,data:function(){return v;},metadata:{fromCache:false}};}
+  function snapCol(c){var docs=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf(LP+c+'/')===0){(function(id,v){docs.push({id:id,data:function(){return v;}});})(k.slice((LP+c+'/').length),lsGet(k.slice(LP.length)));}}return {docs:docs,metadata:{fromCache:false}};}
+  function avisa(){subs.forEach(function(f){f();});}
+  if(lsGet('plan27/config')==null)lsSet('plan27/config',PLAN_INICIAL);
+  return {local:true,
+    doc:function(p){return {set:function(v){try{lsSet(p,v);}catch(e){return Promise.reject({code:'quota_exceeded'});}setTimeout(avisa,0);return Promise.resolve();},
+      onSnapshot:function(cb){var f=function(){cb(snapDoc(p));};subs.push(f);setTimeout(f,0);}};},
+    collection:function(c){return {onSnapshot:function(cb){var f=function(){cb(snapCol(c));};subs.push(f);setTimeout(f,0);}};}};
+}
+function copiaSeguridad(){
+  var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf(LP)===0)o[k]=localStorage.getItem(k);}
+  var blob=new Blob([JSON.stringify(o)],{type:'application/json'});var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='plan-ahorro-copia-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();
+}
+function restaura(file){
+  var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);Object.keys(o).forEach(function(k){if(k.indexOf(LP)===0)localStorage.setItem(k,o[k]);});location.reload();}catch(e){S.error='Ese archivo no es una copia válida.';pinta();}};r.readAsText(file);
+}
+function arranca(db){
+  S.db=db;S.local=!!db.local;
+  db.doc('plan27/config').onSnapshot(function(s){S.cfg=s.exists?s.data():null;if(!s.metadata.fromCache)listo('cfg');pinta();if(S.hoja){leeHoja();pintaHoja();}},errDb);
   db.collection('m27').onSnapshot(function(s){var m={};s.docs.forEach(function(d){m[d.id]=d.data();});S.meses=m;if(!s.metadata.fromCache)listo('mes');if(!S.cargando)pinta();},errDb);
+}
+(async function(){
+  var db=null;
+  if(window.claude&&window.claude.use){try{db=await window.claude.use('db');}catch(e){}}
+  if(!db){try{localStorage.setItem(LP+'t','1');localStorage.removeItem(LP+'t');db=dbLocal();}catch(e){}}
+  if(!db){clearTimeout(tmo);S.cargando=false;S.error='Este navegador no deja guardar datos. Abre la app en Safari normal (no en modo privado).';pinta();return;}
+  arranca(db);
 })();
 })();
 </script>

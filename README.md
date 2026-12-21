@@ -1,39 +1,16 @@
 # Plan de ahorro 2027
 
-App para controlar ingresos, gastos y ahorro de 2027 con tres cuentas:
+App para controlar gastos y ahorro con tres cuentas: BBVA (ingresos), ING (gastos) y MyInvestor (ahorro e inversión), con los movimientos de cada día 3.
 
-- **BBVA**: cuenta de ingresos (Visual Arts 1.370 € + APT Solar 200 €).
-- **ING**: cuenta de gastos (fijos y gastos variables).
-- **MyInvestor**: ahorro e inversión.
+`index.html` es la app completa, con `manifest.json` e iconos para la pantalla de inicio del iPhone.
 
-## Reparto mensual (1.570 €)
+- **Desde GitHub Pages**: los datos se guardan en el propio iPhone (Safari). El plan con las cifras se carga desde una copia de seguridad (Plan → Copia de seguridad → Restaurar copia), así que no hay datos personales en este repositorio.
+- **Desde claude.ai**: guarda los datos en el artefacto de Claude.
 
-| Destino | € | % | Cuenta |
-|---|---|---|---|
-| Ahorro e inversión | 950 € | 60,5 % | MyInvestor |
-| Ocio y caprichos | 250 € | 15,9 % | ING |
-| Gastos fijos (Unity, Claude, DAZN, Spotify) | 154 € | 9,8 % | ING |
-| Gasolina | 150 € | 9,6 % | ING |
-| Imprevistos | 66 € | 4,2 % | ING |
+## Apuntar gastos con Apple Pay
 
-## Cada día 3
-
-1. Comprobar que han entrado los ingresos en BBVA.
-2. BBVA → ING: 620 €.
-3. BBVA → MyInvestor: 950 € (primero hasta llenar un colchón de 2.000 €, después a inversión).
-4. ING → MyInvestor: lo que sobró de los gastos variables del mes anterior.
-
-## La app
-
-`index.html` es la app completa (un solo archivo). Pestañas: Inicio, Día 3, Ahorro y Plan.
-
-Guarda los datos en la base de datos de su artefacto en claude.ai, así que **solo guarda datos cuando se abre desde claude.ai**:
-https://claude.ai/artifact/BeBZrFFhtJVmnq9eNJhMVM
-
-### Apuntar gastos con Apple Pay
-
-Atajos → Automatización → Transacción (tarjeta de ING, ejecutar inmediatamente):
+Atajos → Automatización → Transacción (solo la tarjeta de gastos, ejecutar inmediatamente):
 
 1. Texto: `Importe;Comercio`
 2. Copiar al portapapeles
-3. Abrir URL: `https://claude.ai/artifact/BeBZrFFhtJVmnq9eNJhMVM?g=Importe&c=Comercio`
+3. Abrir URL: `https://fraau08.github.io/PLAN-AHORRO-/?g=Importe&c=Comercio`
